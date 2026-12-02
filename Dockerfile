@@ -1,12 +1,12 @@
 # Single container for Railway: Go bridge (public port — pairing UI, REST API,
 # /mcp proxy) + Python MCP server (loopback, streamable-http). See start.sh.
 
-FROM golang:1.25-bookworm AS build
+FROM golang:1-bookworm AS build
 WORKDIR /src
 COPY whatsapp-bridge/go.mod whatsapp-bridge/go.sum ./
 RUN go mod download
 COPY whatsapp-bridge/ .
-RUN CGO_ENABLED=1 go build -o /whatsapp-bridge .
+RUN go get go.mau.fi/whatsmeow@latest && go mod tidy && CGO_ENABLED=1 go build -o /whatsapp-bridge .
 
 FROM python:3.12-slim-bookworm
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
